@@ -41,7 +41,7 @@ namespace SearchService . ElasticSearch
 
             foreach ( var configuration in configurations )
             {
-                await configuration . ConfigureAsync ( elasticsearch );
+                await configuration.ConfigureAsync ( elasticsearch );
             }
         }
     }
