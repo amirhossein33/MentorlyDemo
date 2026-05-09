@@ -86,41 +86,52 @@ namespace SearchService.EndPoints
             } );
 
 
-            app .MapPost("/GetProfileByFullNameOrSkills",
-                async (GetUserBySkillOrFullNamesRequest model, ElasticsearchClient client) =>
-                {
-                    var searchResponse = await client.SearchAsync<UserProfileEntityModel>(s =>
-                    {
-                        s.Indices(UserProfileEntityModel.IndexName)
-                            .Query(q =>
-                                q.Bool(b =>
-                                    b.Should(bs =>
-                                            bs.Match(t => t.Field(m => m.FullName).Query(model.FullName)),
-                                        bs => bs.Terms(t =>
-                                            t.Field(f => f.Skills)
-                                                .Terms(new TermsQueryField(model.Skills.Select(FieldValue.String).ToList())))
-                            )));
+            app . MapPost ( "/GetProfileByFullNameOrSkills" ,
+       async ( GetUserBySkillOrFullNamesRequest model , ElasticsearchClient client ) =>
+       {
+           var searchResponse = await client.SearchAsync<UserProfileEntityModel>(s =>
+        {
+            s.Indices(UserProfileEntityModel.IndexName)
+                .Query(q =>
+                    q.Bool(b =>
+                        b.Should(
+                            // FullName match
+                            bs => bs.Match(t => t
+                                .Field(m => m.FullName)
+                                .Query(model.FullName ?? "")),
 
-                        s.Source(src =>
-                            src.Filter(f => f.Includes(
-                                c => c.FullName, c => c.Skills, c => c.UserId)));
-                    });
+                            // Skills - هر skill جداگانه match می‌شه
+                            bs => bs.Bool(innerB => innerB.Should(
+                                model.Skills?.Select(skill =>
+                                    (Action<QueryDescriptor<UserProfileEntityModel>>)(qs =>
+                                        qs.Match(m => m
+                                            .Field(f => f.Skills)
+                                            .Query(skill))
+                                    )
+                                ).ToArray() ?? []
+                            ).MinimumShouldMatch(1))
+                        )
+                    )
+                );
 
+            s.Source(src =>
+                src.Filter(f => f.Includes(
+                    c => c.FullName, c => c.Skills, c => c.UserId)));
+        });
 
-                    if (searchResponse.IsSuccess())
-                    {
-                        return Results.Ok(searchResponse.Documents.Select(c => new GetUserByFullNameResponse
-                        {
-                            FullName = c.FullName,
-                            Skills = c.Skills,
-                            UserId = c.UserId
-                        }).ToList());
-                    }
+           if ( searchResponse . IsSuccess ( )&&searchResponse . Documents . Any ( ) )
+           {
+               return Results . Ok ( searchResponse . Documents . Select ( c => new GetUserByFullNameResponse
+               {
+                   FullName=c . FullName ,
+                   Skills=c . Skills ,
+                   UserId=c . UserId
+               } ) . ToList ( ) );
+           }
 
-                    return Results.NotFound();
-                });
-
-            app.MapGet("/GetUserByBio", async (string bio, ElasticsearchClient client) =>
+           return Results . NotFound ( );
+       } );
+            app .MapGet("/GetUserByBio", async (string bio, ElasticsearchClient client) =>
             {
                 var searchResponse = await client.SearchAsync<UserProfileEntityModel>(s =>
                 {
