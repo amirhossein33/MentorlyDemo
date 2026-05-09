@@ -1,4 +1,6 @@
 using Carter;
+using ProfileService . SearchService . Interface;
+using Refit;
 using Scalar.AspNetCore;
 using UserProfile.Extentions;
 
@@ -10,8 +12,10 @@ builder.Services.AddOpenApi();
 // Configure Mongo BEFORE Build
 builder.ConfigureMongoDb()
        .ConfigureMongoDbEntities();
-
-builder.Services.AddCarter();
+builder.Services.AddServiceDiscovery();
+builder.Services.AddRefitClient<ISearchService>()
+                .ConfigureHttpClient(c => c.BaseAddress = new Uri("http://SearchService")).AddServiceDiscovery();
+builder .Services.AddCarter();
 
 var app = builder.Build();
 

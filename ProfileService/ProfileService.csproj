@@ -9,7 +9,10 @@
   <ItemGroup>
 	  <PackageReference Include="Carter" Version="9.0.0" />
 	  <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.13" />
+	  <PackageReference Include="Microsoft.Extensions.ServiceDiscovery" Version="9.5.0" />
 	  <PackageReference Include="MongoDB.Driver" Version="3.7.1" />
+	  <PackageReference Include="Refit" Version="9.0.2" />
+	  <PackageReference Include="Refit.HttpClientFactory" Version="9.0.2" />
 	  <PackageReference Include="Scalar.AspNetCore" Version="2.13.20" />
   </ItemGroup>
 
