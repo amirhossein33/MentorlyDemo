@@ -1,7 +1,6 @@
 ﻿using Carter;
 using MongoDB.Driver;
-using ProfileService . SearchService . ApiModel;
-using ProfileService . SearchService . Interface;
+using ProfileService.GrpcModels;
 using UserProfile.EntityModel;
 
 namespace ProfileService.EndPoints
@@ -11,7 +10,7 @@ namespace ProfileService.EndPoints
         public void AddRoutes(IEndpointRouteBuilder app)
         {
             app.MapPost("/profile",
-            async (CreateProfileRequest apiModel, IMongoDatabase db , ISearchService searchService) =>
+            async (CreateProfileRequest apiModel, IMongoDatabase db, UserProfileSearchService.UserProfileSearchServiceClient searchClient) =>
             {
                 var collection = db.GetCollection<ProfileEntity>(ProfileEntity.CollectionName);
 
@@ -23,13 +22,14 @@ namespace ProfileService.EndPoints
                 var entity = apiModel.ToEntity(apiModel.UserId);
 
                 await collection.InsertOneAsync(entity);
-                await searchService.AddUserProfileModel(new AddUserProfileModel(
-                    FullName: entity.FullName,
-                    Email: entity.Email,
-                    Bio: entity.Bio,
-                    Skills: entity.Skills.Select(s => s.Name).ToArray(),
-                    UserId: entity.UserId
-                ));
+                await searchClient.CreateUserProfileAsync(new CreateUserSearchProfileModel
+                {
+                    FullName = entity.FullName,
+                    Email = entity.Email,
+                    Bio = entity.Bio,
+                    Skills = { entity.Skills.Select(s => s.Name) },
+                    UserId = entity.UserId
+                });
                 return Results.Created($"/Profiles/{entity.Id}", entity);
             });
         }

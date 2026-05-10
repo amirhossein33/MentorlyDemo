@@ -1,4 +1,5 @@
 using Carter;
+using ProfileService . GrpcModels;
 using ProfileService . SearchService . Interface;
 using Refit;
 using Scalar.AspNetCore;
@@ -13,7 +14,11 @@ builder.Services.AddOpenApi();
 builder.ConfigureMongoDb()
        .ConfigureMongoDbEntities();
 builder.Services.AddServiceDiscovery();
-builder.Services.AddRefitClient<ISearchService>()
+builder . Services . AddGrpcClient<UserProfileSearchService . UserProfileSearchServiceClient> ( options =>
+{
+    options . Address=new Uri ( "http://SearchService" );
+} ) . AddServiceDiscovery ( ); ;
+builder .Services.AddRefitClient<ISearchService>()
                 .ConfigureHttpClient(c => c.BaseAddress = new Uri("http://SearchService")).AddServiceDiscovery();
 builder .Services.AddCarter();
 

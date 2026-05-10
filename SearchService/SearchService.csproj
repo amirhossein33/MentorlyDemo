@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
@@ -9,8 +9,15 @@
   <ItemGroup>
 	  <PackageReference Include="Carter" Version="9.0.0" />
 	  <PackageReference Include="Elastic.Clients.Elasticsearch" Version="9.0.7" />
+	  <PackageReference Include="Grpc.Tools" Version="2.80.0" PrivateAssets="All" />
+	  <PackageReference Include="Google.Protobuf" Version="3.34.1" />
+	  <PackageReference Include="Grpc.AspNetCore" Version="2.80.0" />
 	  <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.13" />
 	  <PackageReference Include="Scalar.AspNetCore" Version="2.13.20" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<Protobuf Include="Protos\UserProfileService.proto" GrpcServices="Server" />
   </ItemGroup>
 
 </Project>
