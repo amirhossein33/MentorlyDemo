@@ -10,7 +10,7 @@ builder . Services . AddOpenApi ( );
 
 builder . Services . AddCarter ( );
 builder.AddElasticSearchConfiguration ( )
-    .AddElasticSearchConfigurations( );
+    .AddElasticSearchConfigurations();
 builder . Services . AddGrpc (
 options =>
 options.ResponseCompressionLevel = CompressionLevel.Fastest

@@ -14,9 +14,10 @@ builder.Services.AddOpenApi();
 builder.ConfigureMongoDb()
        .ConfigureMongoDbEntities();
 builder.Services.AddServiceDiscovery();
+//AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
 builder . Services . AddGrpcClient<UserProfileSearchService . UserProfileSearchServiceClient> ( options =>
 {
-    options . Address=new Uri ( "http://SearchService" );
+    options . Address=new Uri ( "https://SearchService" );
 } ) . AddServiceDiscovery ( ); ;
 builder .Services.AddRefitClient<ISearchService>()
                 .ConfigureHttpClient(c => c.BaseAddress = new Uri("http://SearchService")).AddServiceDiscovery();
