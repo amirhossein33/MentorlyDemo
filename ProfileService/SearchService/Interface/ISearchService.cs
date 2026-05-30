@@ -6,6 +6,6 @@ namespace ProfileService . SearchService . Interface
     public interface ISearchService
     {
         [Post ("/CreateUserProfile" )]
-        Task AddUserProfileModel(AddUserProfileModel addUserProfileModel);
+        Task AddUserProfileModelAsync(AddUserProfileModel addUserProfileModel);
     }
 }

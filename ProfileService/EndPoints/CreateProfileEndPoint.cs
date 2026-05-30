@@ -1,16 +1,40 @@
 ﻿using Carter;
 using MongoDB.Driver;
+using Polly;
+using Polly.Retry;
 using ProfileService.GrpcModels;
+using ProfileService.OutBoxService.Interfaces;
+using ProfileService.SearchService.ApiModel;
+using ProfileService.SearchService.Interface;
+using Refit;
 using UserProfile.EntityModel;
 
 namespace ProfileService.EndPoints
 {
     public class CreateProfileEndPoint : ICarterModule
     {
+        private static ResiliencePipeline _resiliencePipeline = new ResiliencePipelineBuilder()
+            .AddRetry(new RetryStrategyOptions
+            {
+                MaxRetryAttempts = 3,
+                Delay = TimeSpan.FromSeconds(4),
+                BackoffType = DelayBackoffType.Exponential,
+                UseJitter = true,
+                ShouldHandle = new PredicateBuilder()
+                    .Handle<HttpRequestException>()
+                    .Handle<ApiException>(ex => ex.StatusCode >= System.Net.HttpStatusCode.InternalServerError),
+                OnRetry = args =>// Retry only on 5xx errors
+                {
+                    Console.WriteLine($"kdpoewkopdckipedjcipwoerdjvhiolfuhhup;rijfgiorh{args.AttemptNumber} {args.RetryDelay.TotalMilliseconds}");
+                    return ValueTask.CompletedTask;
+                }
+            })
+            .Build();
+
         public void AddRoutes(IEndpointRouteBuilder app)
         {
-            app.MapPost("/profile",
-            async (CreateProfileRequest apiModel, IMongoDatabase db, UserProfileSearchService.UserProfileSearchServiceClient searchClient) =>
+            _ = app.MapPost("/profile",
+            async (CreateProfileRequest apiModel, IMongoDatabase db, ISearchService searchService , IOutboxService outboxService) =>
             {
                 var collection = db.GetCollection<ProfileEntity>(ProfileEntity.CollectionName);
 
@@ -22,14 +46,23 @@ namespace ProfileService.EndPoints
                 var entity = apiModel.ToEntity(apiModel.UserId);
 
                 await collection.InsertOneAsync(entity);
-                await searchClient.CreateUserProfileAsync(new CreateUserSearchProfileModel
-                {
-                    FullName = entity.FullName,
-                    Email = entity.Email,
-                    Bio = entity.Bio,
-                    Skills = { entity.Skills.Select(s => s.Name) },
-                    UserId = entity.UserId
-                });
+
+              
+                        //await searchService.AddUserProfileModel(new ProfileService.SearchService.ApiModel.AddUserProfileModel(
+                        //    entity.FullName,
+                        //    entity.Email,
+                        //    entity.Bio,
+                        //    entity.Skills.Select(s => s.Name).ToArray(),
+                        //    entity.UserId
+                        //));
+              
+                await outboxService.AddRequestAsync(new AddUserProfileModel(
+                    entity.FullName,
+                    entity.Email,
+                    entity.Bio,
+                    entity.Skills.Select(s => s.Name).ToArray(),
+                    entity.UserId
+                ));
                 return Results.Created($"/Profiles/{entity.Id}", entity);
             });
         }

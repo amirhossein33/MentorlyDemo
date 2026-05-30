@@ -10,13 +10,18 @@
 	  <PackageReference Include="Carter" Version="9.0.0" />
     <PackageReference Include="Grpc.Tools" Version="2.80.0" PrivateAssets="All" />
 	  <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.13" />
+	  <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.6.0" />
 	  <PackageReference Include="Microsoft.Extensions.ServiceDiscovery" Version="9.5.0" />
 	  <PackageReference Include="MongoDB.Driver" Version="3.7.1" />
 	  <PackageReference Include="Google.Protobuf" Version="3.34.1" />
 	  <PackageReference Include="Grpc.AspNetCore" Version="2.80.0" />
+	  <PackageReference Include="Polly" Version="8.6.6" />
+	  <PackageReference Include="Polly.Core" Version="8.6.6" />
+	  <PackageReference Include="Polly.RateLimiting" Version="8.6.6" />
 	  <PackageReference Include="Refit" Version="9.0.2" />
 	  <PackageReference Include="Refit.HttpClientFactory" Version="9.0.2" />
 	  <PackageReference Include="Scalar.AspNetCore" Version="2.13.20" />
+	  <PackageReference Include="Scrutor" Version="7.0.0" />
   </ItemGroup>
 	<ItemGroup>
 		<Protobuf Include="Protos\UserProfileService.proto" GrpcServices="Client" />

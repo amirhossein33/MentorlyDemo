@@ -1,5 +1,6 @@
 using Carter;
 using ProfileService . GrpcModels;
+using ProfileService.OutBoxService.Service;
 using ProfileService . SearchService . Interface;
 using Refit;
 using Scalar.AspNetCore;
@@ -14,14 +15,33 @@ builder.Services.AddOpenApi();
 builder.ConfigureMongoDb()
        .ConfigureMongoDbEntities();
 builder.Services.AddServiceDiscovery();
-//AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
-builder . Services . AddGrpcClient<UserProfileSearchService . UserProfileSearchServiceClient> ( options =>
+// gRPC client removed - using HTTP client instead
+// AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
+// builder . Services . AddGrpcClient<UserProfileSearchService . UserProfileSearchServiceClient> ( options =>
+// {
+//     options . Address=new Uri ( "https://SearchService" );
+// } ) . AddServiceDiscovery ( );
+
+// Configure Refit client with proper address resolution
+if (builder.Environment.IsDevelopment())
 {
-    options . Address=new Uri ( "https://SearchService" );
-} ) . AddServiceDiscovery ( ); ;
-builder .Services.AddRefitClient<ISearchService>()
-                .ConfigureHttpClient(c => c.BaseAddress = new Uri("http://SearchService")).AddServiceDiscovery();
+    // In development, use direct localhost address since service discovery doesn't work locally
+    builder.Services.AddRefitClient<ISearchService>()
+                    .ConfigureHttpClient(c => c.BaseAddress = new Uri("http://localhost:6002"))
+                    .AddServiceDiscovery().AddStandardResilienceHandler(
+        );
+
+
+}
+else
+{
+    // In production, use service discovery with hostname
+    builder.Services.AddRefitClient<ISearchService>()
+                    .ConfigureHttpClient(c => c.BaseAddress = new Uri("http://SearchService"))
+                    .AddServiceDiscovery();
+}
 builder .Services.AddCarter();
+builder.Services.AddOutbox();
 
 var app = builder.Build();
 
