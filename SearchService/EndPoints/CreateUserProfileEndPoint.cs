@@ -1,5 +1,6 @@
 ﻿using Carter;
 using Elastic.Clients.Elasticsearch;
+using Microsoft.Extensions.AI;
 using SearchService.Entities;
 
 namespace SearchService.EndPoints
@@ -17,8 +18,10 @@ namespace SearchService.EndPoints
         public void AddRoutes(IEndpointRouteBuilder app)
         {
 
-            app.MapPost("/CreateUserProfile", async (CreateUserProfileIRequest request, ElasticsearchClient client) =>
+            app.MapPost("/CreateUserProfile", async (CreateUserProfileIRequest request,
+                ElasticsearchClient client ,  IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator) =>
             {
+                var embedding = await embeddingGenerator.GenerateAsync(request.Bio);
                 var userProfile = new UserProfileEntityModel()
                 {
                     FullName = request.FullName,
@@ -26,8 +29,15 @@ namespace SearchService.EndPoints
                     Bio = request.Bio,
                     Skills = request.Skills,
                     UserId = request.UserId,
+                    Embeddings = embedding.Vector.ToArray()
                 };
-                await client.IndexAsync(userProfile, descriptor => descriptor.Index(UserProfileEntityModel.IndexName));
+               var res =  await client.IndexAsync(userProfile, descriptor => descriptor.Index(UserProfileEntityModel.IndexName));
+                if (!res.IsValidResponse)
+                {
+                    // ببین خطا چیه
+                    Console.WriteLine(res.DebugInformation);
+                    Console.WriteLine(res.ElasticsearchServerError?.Error?.Reason);
+                }
                 return Results.Created();
             });
 

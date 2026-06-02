@@ -1,6 +1,10 @@
 using Carter;
+using Elastic.Clients.Elasticsearch;
+using Microsoft.Extensions.AI;
 using Scalar . AspNetCore;
 using SearchService . ElasticSearch;
+using SearchService . ElasticSearch . Interfaces;
+using SearchService.Embedding;
 using SearchService . GrpcEndPoints;
 using System . IO . Compression;
 
@@ -11,6 +15,9 @@ builder . Services . AddOpenApi ( );
 builder . Services . AddCarter ( );
 builder.AddElasticSearchConfiguration ( )
     .AddElasticSearchConfigurations();
+builder.Services.AddEmbeddingGenerator(new OllamaEmbeddingService(
+    builder.Configuration["Ollama:Endpoint"]!, "mxbai-embed-large"));
+
 // gRPC service removed - using HTTP endpoint instead
 // builder . Services . AddGrpc (
 // options =>
@@ -19,6 +26,7 @@ builder.AddElasticSearchConfiguration ( )
 
 
 var app = builder.Build();
+
 // gRPC service mapping removed - using HTTP endpoint instead
 // app . MapGrpcService <CreateUserProfileGrpcEndPoint>();
 // Configure the HTTP request pipeline.
@@ -30,7 +38,7 @@ if ( app . Environment . IsDevelopment ( ) )
 
 
 app . UseHttpsRedirection ( );
-
+await app.UseElasticSearchAsync();
 app . MapCarter ( );
 
-app . Run ( );
+await app.RunAsync();
