@@ -21,6 +21,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scipts", "Scipts", "{B47F83
 		bulkheadstresstest.js = bulkheadstresstest.js
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CommentService", "CommentService\CommentService.csproj", "{F36A3B23-23B8-4659-8C01-14B01AD7C3B0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -35,6 +37,10 @@ Global
 		{663BC9BA-DB78-4AC6-B94F-CCE945CFF9D4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{663BC9BA-DB78-4AC6-B94F-CCE945CFF9D4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{663BC9BA-DB78-4AC6-B94F-CCE945CFF9D4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F36A3B23-23B8-4659-8C01-14B01AD7C3B0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F36A3B23-23B8-4659-8C01-14B01AD7C3B0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F36A3B23-23B8-4659-8C01-14B01AD7C3B0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F36A3B23-23B8-4659-8C01-14B01AD7C3B0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -43,6 +49,7 @@ Global
 		{96420992-5512-46CB-A382-32854FCFDFB2} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{663BC9BA-DB78-4AC6-B94F-CCE945CFF9D4} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{B47F83C6-AC4D-4F39-B781-322254E979EF} = {8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}
+		{F36A3B23-23B8-4659-8C01-14B01AD7C3B0} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {8806E3E3-9D3B-4B41-9C0F-169CC09DD13F}

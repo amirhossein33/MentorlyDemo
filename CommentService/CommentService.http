@@ -1,0 +1,6 @@
+@CommentService_HostAddress = http://localhost:5286
+
+GET {{CommentService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
